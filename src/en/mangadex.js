@@ -6,7 +6,7 @@ var source = {
     uploadsUrl: "https://uploads.mangadex.org",
     language: "en",
     selectedLanguage: "en",
-    version: "1.0.3",
+    version: "1.0.4",
     description: "MangaDex extension implemented in JavaScript using the official MangaDex API",
     author: "DesktopKomik",
     iconBackground: "#ff6740",
@@ -19,15 +19,86 @@ var source = {
     chapterPageSize: 100,
 
     getPopularManga: function(page) {
+        let lang = this.getSelectedLanguage();
+        if (lang === "id") {
+            let byChapter = this.getMangaByTranslatedChapterFeed(page, "id", "followedCount");
+            if (byChapter && byChapter.items && byChapter.items.length > 0) {
+                return byChapter;
+            }
+        }
         return this.getMangaPage(page, {
             "order[followedCount]": "desc"
         });
     },
 
     getLatestUpdates: function(page) {
+        let lang = this.getSelectedLanguage();
+        let byChapter = this.getMangaByTranslatedChapterFeed(page, lang, "readableAt");
+        if (byChapter && byChapter.items && byChapter.items.length > 0) {
+            return byChapter;
+        }
         return this.getMangaPage(page, {
             "order[latestUploadedChapter]": "desc"
         });
+    },
+
+    getMangaByTranslatedChapterFeed: function(page, lang, sortMode) {
+        let currentPage = Math.max(1, page || 1);
+        let chapLimit = 64;
+        let chapOffset = (currentPage - 1) * 32;
+        let chapParams = {
+            limit: chapLimit,
+            offset: chapOffset,
+            "translatedLanguage[]": lang,
+            "contentRating[]": ["safe", "suggestive", "erotica"],
+            "includeFutureUpdates": "0",
+            "order[readableAt]": "desc"
+        };
+
+        let chapJson = this.getJson(this.apiUrl + "/chapter" + this.toQuery(chapParams));
+        if (!chapJson || !chapJson.data || chapJson.data.length === 0) {
+            return null;
+        }
+
+        let uniqueMangaIds = [];
+        let seen = {};
+        for (let i = 0; i < chapJson.data.length; i++) {
+            let rels = chapJson.data[i].relationships || [];
+            for (let j = 0; j < rels.length; j++) {
+                if (rels[j].type === "manga" && rels[j].id && !seen[rels[j].id]) {
+                    seen[rels[j].id] = true;
+                    uniqueMangaIds.push(rels[j].id);
+                    if (uniqueMangaIds.length >= this.pageSize) break;
+                }
+            }
+            if (uniqueMangaIds.length >= this.pageSize) break;
+        }
+
+        if (uniqueMangaIds.length === 0) {
+            return null;
+        }
+
+        let mangaParams = {
+            limit: uniqueMangaIds.length,
+            "ids[]": uniqueMangaIds,
+            "includes[]": "cover_art",
+            "contentRating[]": ["safe", "suggestive", "erotica"]
+        };
+        if (sortMode === "followedCount") {
+            mangaParams["order[followedCount]"] = "desc";
+        } else {
+            mangaParams["order[latestUploadedChapter]"] = "desc";
+        }
+
+        let mangaJson = this.getJson(this.apiUrl + "/manga" + this.toQuery(mangaParams));
+        if (!mangaJson || !mangaJson.data || mangaJson.data.length === 0) {
+            return null;
+        }
+
+        return {
+            items: mangaJson.data.map(manga => this.parseManga(manga)),
+            totalPages: currentPage + 1
+        };
     },
 
     getSearchManga: function(query, page) {
@@ -40,10 +111,25 @@ var source = {
         return this.getMangaPage(page, params);
     },
 
-    getMangaList: function(page, status, genre, type) {
-        let params = {
-            "order[followedCount]": "desc"
-        };
+    getMangaList: function(page, status, genre, type, sort) {
+        let hasFilter = (status && status > 0) ||
+                        (genre && (!Array.isArray(genre) || genre.length > 0)) ||
+                        (type && (!Array.isArray(type) || type.length > 0));
+        let isLatest = typeof sort === "string" && sort.toLowerCase() === "latest";
+
+        if (!hasFilter) {
+            if (isLatest) {
+                return this.getLatestUpdates(page);
+            }
+            return this.getPopularManga(page);
+        }
+
+        let params = {};
+        if (isLatest) {
+            params["order[latestUploadedChapter]"] = "desc";
+        } else {
+            params["order[followedCount]"] = "desc";
+        }
 
         if (status === 1) {
             params["status[]"] = "ongoing";
