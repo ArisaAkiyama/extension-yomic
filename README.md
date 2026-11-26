@@ -80,13 +80,13 @@ extension-yomic/
 | **LianScans** *(18+)* | `src/id/lianscans.js` | ID | 1.1.0 | `https://www.lianscans.com` |
 | **LumosKomik** | `src/id/lumoskomik.js` | ID | 1.1.0 | `https://03.lumosgg.com` |
 | **Luvyaa** | `src/id/luvyaa.js` | ID | 1.1.0 | `https://v4.luvyaa.co` |
-| **MaidManga** | `src/id/maidmanga.js` | ID | 1.1.0 | `https://www.maid.my.id` |
+| **MaidManga** | `src/id/maidmanga.js` | ID | 1.2.0 | `https://www.maid.my.id` |
 | **Manga Can** | `src/id/mangacan.js` | ID | 1.1.0 | `https://mangacanblog.com` |
 | **Mangabat** | `src/en/mangabat.js` | EN | 1.1.0 | `https://www.mangabats.com` |
-| **MangaDex** | `src/en/mangadex.js` | EN | 1.1.0 | `https://mangadex.org` |
+| **MangaDex** | `src/en/mangadex.js` | EN | 1.2.0 | `https://mangadex.org` |
 | **MangaFire** | `src/en/mangafire.js` | EN | 1.3.0 | `https://mangafire.to` |
 | **Mangakuri** *(18+)* | `src/id/mangakuri.js` | ID | 1.1.0 | `https://lc2.mangakuri.online` |
-| **Mangalay** | `src/id/mangalay.js` | ID | 1.1.0 | `-` |
+| **Mangalay** | `src/id/mangalay.js` | ID | 1.2.0 | `-` |
 | **MangaMillion** | `src/en/mangamillion.js` | EN | 1.1.0 | `https://mangamillion.shueisha.co.jp` |
 | **Mangapoi** *(18+)* | `src/id/mangapoi.js` | ID | 1.1.0 | `https://mangapoi.io` |
 | **Mangasusu** *(18+)* | `src/id/mangasusu.js` | ID | 1.1.0 | `https://mangasusuku.com` |
@@ -130,7 +130,7 @@ extension-yomic/
 | **Tooncubus** *(18+)* | `src/id/tooncubus.js` | ID | 1.1.0 | `https://www.tooncubus.top` |
 | **Ulas Comic** | `src/id/ulascomic.js` | ID | 1.1.0 | `https://www.ulascomic01.xyz` |
 | **VoraToon** | `src/id/voratoon.js` | ID | 1.2.2 | `https://13.voratoon.com` |
-| **WeebCentral** | `src/en/weebcentral.js` | EN | 1.1.0 | `https://weebcentral.com` |
+| **WeebCentral** | `src/en/weebcentral.js` | EN | 1.2.0 | `https://weebcentral.com` |
 | **WestManga** | `src/id/westmanga.js` | ID | 1.3.0 | `https://v1.westmanga.my` |
 | **Wurmz** | `src/id/wurmz.js` | ID | 1.1.0 | `https://wurmz.net` |
 
