@@ -67,13 +67,14 @@ var source = {
         return this.getDirectoryPage(page, query || "", "", null, null, "");
     },
 
-    getMangaList: function(page, status, genre, type) {
+    getMangaList: function(page, status, genre, type, sort) {
         let statusStr = "";
         if (status === 1) statusStr = "ongoing";
         else if (status === 2) statusStr = "completed";
         else if (status === 3) statusStr = "hiatus";
 
-        return this.getDirectoryPage(page, "", statusStr, genre, type, "");
+        let orderStr = sort === "latest" ? "update" : "popular";
+        return this.getDirectoryPage(page, "", statusStr, genre, type, orderStr);
     },
 
     getDirectoryPage: function(page, query, status, genre, type, order) {
@@ -124,7 +125,7 @@ var source = {
         }
 
         let response = fetch(url);
-        if (response.status !== 200) return { items: [], totalPages: page };
+        if (!response || response.status !== 200) return { items: [], totalPages: page };
 
         let doc = Html.parse(response.body, url);
         let cards = doc.querySelectorAll("div.bsx, div.utao, div.animposx");
@@ -189,9 +190,9 @@ var source = {
     },
 
     getMangaDetails: function(url) {
-        let fullUrl = this.baseUrl + url;
+        let fullUrl = !url ? this.baseUrl : (url.startsWith("http") ? url : (url.startsWith("//") ? "https:" + url : (this.baseUrl + (url.startsWith("/") ? url : "/" + url))));
         let response = fetch(fullUrl);
-        if (response.status !== 200) return {};
+        if (!response || response.status !== 200) return {};
 
         let doc = Html.parse(response.body, fullUrl);
 
@@ -245,9 +246,9 @@ var source = {
     },
 
     getChapterList: function(mangaUrl) {
-        let fullUrl = this.baseUrl + mangaUrl;
+        let fullUrl = !mangaUrl ? this.baseUrl : (mangaUrl.startsWith("http") ? mangaUrl : (mangaUrl.startsWith("//") ? "https:" + mangaUrl : (this.baseUrl + (mangaUrl.startsWith("/") ? mangaUrl : "/" + mangaUrl))));
         let response = fetch(fullUrl);
-        if (response.status !== 200) return [];
+        if (!response || response.status !== 200) return [];
 
         let doc = Html.parse(response.body, fullUrl);
         let items = doc.querySelectorAll("#chapterlist ul li, ul.cl-ul li, div.eplister ul li");
@@ -292,9 +293,9 @@ var source = {
     },
 
     getPageList: function(chapterUrl) {
-        let fullUrl = this.baseUrl + chapterUrl;
+        let fullUrl = !chapterUrl ? this.baseUrl : (chapterUrl.startsWith("http") ? chapterUrl : (chapterUrl.startsWith("//") ? "https:" + chapterUrl : (this.baseUrl + (chapterUrl.startsWith("/") ? chapterUrl : "/" + chapterUrl))));
         let response = fetch(fullUrl);
-        if (response.status !== 200) return [];
+        if (!response || response.status !== 200) return [];
 
         let pages = [];
 
@@ -318,10 +319,13 @@ var source = {
         let imgEls = doc.querySelectorAll("#readerarea img");
         for (let i = 0; i < imgEls.length; i++) {
             let img = imgEls[i];
-            let src = img.absUrl("src");
-            if (!src) src = img.attr("src") || img.attr("data-src");
-            if (src && !src.includes("pebaikan.png")) {
-                pages.push(src);
+            let rawSrc = img.attr("src") || "";
+            let lazySrc = img.attr("data-src") || img.attr("data-lazy-src") || img.attr("data-cfsrc") || "";
+            let src = (lazySrc && (!rawSrc || rawSrc.startsWith("data:")))
+                ? (img.absUrl("data-src") || img.absUrl("data-lazy-src") || lazySrc)
+                : (img.absUrl("src") || rawSrc || lazySrc);
+            if (src && !src.includes("pebaikan.png") && !src.startsWith("data:image/svg")) {
+                pages.push(src.trim());
             }
         }
 
